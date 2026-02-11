@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Card Gallery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Satisfy&family=Parisienne&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .main-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: #ff1493;
+            text-shadow: 
+                3px 3px 0px #ff69b4,
+                6px 6px 0px #ffb6c1,
+                9px 9px 15px rgba(255, 105, 180, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #d63384;
+            font-style: italic;
+        }
+
+        .create-card-btn {
+            background: linear-gradient(135deg, #ff1493 0%, #ff69b4 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(255, 20, 147, 0.3);
+        }
+
+        .create-card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.5);
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            margin: 0 auto 40px;
+            display: none;
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: #ff1493;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 
+                3px 3px 0px #ff69b4,
+                6px 6px 0px #ffb6c1,
+                9px 9px 15px rgba(255, 105, 180, 0.4);
+            position: relative;
+            z-index: 5;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #d63384;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ffc0cb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Arial', sans-serif;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #ff69b4;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff1493 0%, #ff69b4 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 20, 147, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .card-preview {
+            display: none;
+            margin-top: 30px;
+            padding: 0;
+            position: relative;
+        }
+
+        .card-preview.show {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .love-letter {
+            background: #fff9f0;
+            border-radius: 10px;
+            padding: 0;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #ff1493;
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .envelope-flap {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            height: 60px;
+            position: relative;
+            border-bottom: 2px dashed #ff69b4;
+        }
+
+        .envelope-flap::before {
+            content: '💌';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+        }
+
+        .letter-content {
+            padding: 40px 50px;
+            position: relative;
+            background: #fff9f0;
+            font-family: 'Brush Script MT', cursive;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .floating-emoji:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            animation: float1 8s ease-in-out infinite;
+        }
+
+        .floating-emoji:nth-child(2) {
+            top: 30%;
+            right: 8%;
+            animation: float2 10s ease-in-out infinite;
+        }
+
+        .floating-emoji:nth-child(3) {
+            bottom: 25%;
+            left: 10%;
+            animation: float3 12s ease-in-out infinite;
+        }
+
+        .floating-emoji:nth-child(4) {
+            bottom: 15%;
+            right: 5%;
+            animation: float1 9s ease-in-out infinite;
+        }
+
+        .floating-emoji:nth-child(5) {
+            top: 50%;
+            left: 3%;
+            animation: float2 11s ease-in-out infinite;
+        }
+
+        .floating-emoji:nth-child(6) {
+            top: 60%;
+            right: 3%;
+            animation: float3 10s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(5px, -8px) rotate(3deg); }
+            50% { transform: translate(-3px, -12px) rotate(-3deg); }
+            75% { transform: translate(4px, -5px) rotate(2deg); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-6px, -10px) rotate(-3deg); }
+            50% { transform: translate(4px, -15px) rotate(3deg); }
+            75% { transform: translate(-3px, -8px) rotate(-2deg); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(8px, -5px) scale(1.05); }
+            50% { transform: translate(-5px, -10px) scale(0.95); }
+            75% { transform: translate(5px, -6px) scale(1.02); }
+        }
+
+        .letter-date {
+            text-align: right;
+            font-size: 0.95rem;
+            color: #888;
+            margin-bottom: 30px;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+        }
+
+        .letter-greeting {
+            font-family: 'Georgia', serif;
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 8px;
+            text-align: left;
+            font-style: italic;
+        }
+
+        .letter-to {
+            font-size: 1.8rem;
+            color: #d63384;
+            margin-bottom: 25px;
+            text-align: left;
+            font-family: 'Satisfy', cursive;
+            font-weight: bold;
+        }
+
+        .letter-body {
+            font-size: 1.2rem;
+            color: #ff1493;
+            line-height: 2;
+            margin: 30px 0;
+            text-align: left;
+            font-family: 'Arial', sans-serif;
+            font-weight: bold;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            background: transparent;
+            border: none;
+            padding: 0;
+            position: relative;
+            z-index: 20;
+            max-width: 100%;
+        }
+
+        .letter-closing {
+            margin-top: 40px;
+            text-align: left;
+        }
+
+        .closing-text {
+            font-size: 1.1rem;
+            color: #666;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .letter-signature {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #ff1493;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .hearts-divider {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 25px 0;
+            color: #ff69b4;
+        }
+
+        .stamp {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border: 3px dashed #ff69b4;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.8);
+            transform: rotate(12deg);
+        }
+
+        .reset-btn {
+            background: linear-gradient(135deg, #d63384 0%, #dc3545 100%);
+            margin-top: 15px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            margin-top: 10px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .gallery {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .gallery-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #ff1493;
+            text-align: center;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .gallery-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #d63384;
+        }
+
+        .no-cards {
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 1.3rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="main-title">💕 Valentine Card Gallery 💕</h1>
+        <p class="subtitle">Share your love with the world!</p>
+        <button class="create-card-btn" onclick="showCreateForm()">✨ Create Your Card ✨</button>
+    </div>
+
+    <div class="container" id="formContainer">
+        <h1>Valentine Card</h1>
+        
+        <form id="valentineForm">
+            <div class="form-group">
+                <label for="myName">My Name</label>
+                <input type="text" id="myName" name="myName" required placeholder="Enter your name">
+            </div>
+
+            <div class="form-group">
+                <label for="loverName">Lover's Name</label>
+                <input type="text" id="loverName" name="loverName" required placeholder="Enter your lover's name">
+            </div>
+
+            <div class="form-group">
+                <label for="note">Short Note</label>
+                <textarea id="note" name="note" required placeholder="Write a sweet message..."></textarea>
+            </div>
+
+            <button type="submit">Create Card ❤️</button>
+        </form>
+
+        <div class="card-preview" id="cardPreview">
+            <div class="love-letter" id="loveLetter">
+                <div class="floating-emoji">💕</div>
+                <div class="floating-emoji">💖</div>
+                <div class="floating-emoji">💝</div>
+                <div class="floating-emoji">💗</div>
+                <div class="floating-emoji">💘</div>
+                <div class="floating-emoji">💞</div>
+                
+                <div class="envelope-flap">
+                    <div class="stamp">❤️</div>
+                </div>
+                
+                <div class="letter-content">
+                    <div class="letter-date" id="currentDate"></div>
+                    
+                    <div class="letter-greeting">My Dearest,</div>
+                    <div class="letter-to" id="displayLoverName"></div>
+                    
+                    <div class="hearts-divider">・ ❤️ ・</div>
+                    
+                    <div class="letter-body" id="displayNote"></div>
+                    
+                    <div class="hearts-divider">・ 💝 ・</div>
+                    
+                    <div class="letter-closing">
+                        <div class="closing-text">With all my love,</div>
+                        <div class="letter-signature" id="displayMyName"></div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px; font-size: 1.5rem;">
+                        💕 💖 💕
+                    </div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="button" class="download-btn" onclick="downloadCard()">Download Card 📥</button>
+                <button type="button" class="reset-btn" onclick="saveAndShowGallery()">Save & View Gallery</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="gallery" id="galleryContainer">
+        <h2 class="gallery-title">All Love Letters 💌</h2>
+        <div id="loadingIndicator" class="loading">Loading beautiful cards... 💕</div>
+        <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('valentineForm');
+        const cardPreview = document.getElementById('cardPreview');
+        const formContainer = document.getElementById('formContainer');
+        const galleryContainer = document.getElementById('galleryContainer');
+        const cardsGrid = document.getElementById('cardsGrid');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        window.addEventListener('load', loadGallery);
+
+        function showCreateForm() {
+            galleryContainer.style.display = 'none';
+            formContainer.classList.add('active');
+            form.style.display = 'block';
+            cardPreview.classList.remove('show');
+        }
+
+        function showGallery() {
+            formContainer.classList.remove('active');
+            galleryContainer.style.display = 'block';
+            loadGallery();
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const myName = document.getElementById('myName').value;
+            const loverName = document.getElementById('loverName').value;
+            const note = document.getElementById('note').value;
+
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', options);
+
+            document.getElementById('displayMyName').textContent = myName;
+            document.getElementById('displayLoverName').textContent = loverName;
+            document.getElementById('displayNote').textContent = note;
+
+            form.style.display = 'none';
+            cardPreview.classList.add('show');
+        });
+
+        async function saveAndShowGallery() {
+            const myName = document.getElementById('displayMyName').textContent;
+            const loverName = document.getElementById('displayLoverName').textContent;
+            const note = document.getElementById('displayNote').textContent;
+            const date = document.getElementById('currentDate').textContent;
+
+            const cardData = {
+                myName,
+                loverName,
+                note,
+                date,
+                timestamp: Date.now()
+            };
+
+            try {
+                const cardId = 'card_' + Date.now();
+                await window.storage.set(cardId, JSON.stringify(cardData), true);
+                
+                form.reset();
+                showGallery();
+            } catch (error) {
+                console.error('Error saving card:', error);
+                alert('There was an error saving your card. Please try again.');
+            }
+        }
+
+        async function loadGallery() {
+            loadingIndicator.style.display = 'block';
+            cardsGrid.innerHTML = '';
+
+            try {
+                const result = await window.storage.list('card_', true);
+                
+                if (!result || !result.keys || result.keys.length === 0) {
+                    loadingIndicator.style.display = 'none';
+                    cardsGrid.innerHTML = '<div class="no-cards">No cards yet! Be the first to create one! 💕</div>';
+                    return;
+                }
+
+                const cards = [];
+                for (const key of result.keys) {
+                    try {
+                        const cardResult = await window.storage.get(key, true);
+                        if (cardResult && cardResult.value) {
+                            const cardData = JSON.parse(cardResult.value);
+                            cards.push(cardData);
+                        }
+                    } catch (err) {
+                        console.error('Error loading card:', err);
+                    }
+                }
+
+                cards.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                loadingIndicator.style.display = 'none';
+
+                if (cards.length === 0) {
+                    cardsGrid.innerHTML = '<div class="no-cards">No cards yet! Be the first to create one! 💕</div>';
+                    return;
+                }
+
+                cards.forEach(card => {
+                    const cardElement = createCardElement(card);
+                    cardsGrid.appendChild(cardElement);
+                });
+
+            } catch (error) {
+                console.error('Error loading gallery:', error);
+                loadingIndicator.style.display = 'none';
+                cardsGrid.innerHTML = '<div class="no-cards">Error loading cards. Please refresh the page.</div>';
+            }
+        }
+
+        function createCardElement(cardData) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'gallery-card';
+            
+            cardDiv.innerHTML = `
+                <div class="love-letter" style="transform: scale(0.95);">
+                    <div class="envelope-flap">
+                        <div class="stamp">❤️</div>
+                    </div>
+                    <div class="letter-content">
+                        <div class="letter-date">${cardData.date}</div>
+                        <div class="letter-greeting">My Dearest,</div>
+                        <div class="letter-to">${escapeHtml(cardData.loverName)}</div>
+                        <div class="hearts-divider">・ ❤️ ・</div>
+                        <div class="letter-body">${escapeHtml(cardData.note)}</div>
+                        <div class="hearts-divider">・ 💝 ・</div>
+                        <div class="letter-closing">
+                            <div class="closing-text">With all my love,</div>
+                            <div class="letter-signature">${escapeHtml(cardData.myName)}</div>
+                        </div>
+                        <div style="text-align: center; margin-top: 30px; font-size: 1.5rem;">
+                            💕 💖 💕
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return cardDiv;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function downloadCard() {
+            const loveLetterElement = document.getElementById('loveLetter');
+            
+            html2canvas(loveLetterElement, {
+                backgroundColor: '#fff9f0',
+                scale: 2,
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                const loverName = document.getElementById('displayLoverName').textContent;
+                link.download = `Valentine-Letter-${loverName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(error => {
+                console.error('Error generating image:', error);
+                alert('Sorry, there was an error downloading the card. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>
